@@ -1,0 +1,19 @@
+# Dependencias y compilados
+node_modules/
+dist/
+dist-ssr/
+
+# Secretos (usar .env.example como plantilla)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs y SO
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE (opcional)
+.idea/
+*.sw?

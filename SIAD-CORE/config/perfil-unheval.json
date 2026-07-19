@@ -1,0 +1,93 @@
+{
+  "id": "unheval-egresados-2024",
+  "nombre": "Egresados de pregrado UNHEVAL (2024)",
+  "archivoReferencia": "unheval_egresados2024_0.xlsx",
+  "unidadAnalisis": "Egresado de pregrado de la Universidad Nacional Hermilio Valdizán",
+  "hojaExcel": 1,
+  "filaEncabezado": 1,
+  "columnas": [
+    { "codigo": "DEPARTAMENTO", "tipoDato": "texto" },
+    { "codigo": "PROVINCIA", "tipoDato": "texto" },
+    { "codigo": "DISTRITO", "tipoDato": "texto" },
+    { "codigo": "ESCUELA_ACADEMICA", "tipoDato": "texto" },
+    { "codigo": "SEDE", "tipoDato": "texto" },
+    { "codigo": "FECHA_NACIMIENTO", "tipoDato": "fecha" },
+    { "codigo": "EDAD", "tipoDato": "entero" },
+    { "codigo": "SEXO", "tipoDato": "texto" },
+    { "codigo": "ANIO_EGRESO", "tipoDato": "entero" },
+    { "codigo": "SEMESTRE_EGRESO", "tipoDato": "entero" },
+    { "codigo": "PROMEDIO_FINAL", "tipoDato": "decimal" },
+    { "codigo": "ANIO_MATRICULA1", "tipoDato": "entero" },
+    { "codigo": "SEMESTRE_MATRICULA1", "tipoDato": "entero" }
+  ],
+  "variablesEstudio": [
+    {
+      "codigo": "DISTRITO",
+      "etiqueta": "Distrito de procedencia",
+      "tipoEstadistico": "cualitativa_nominal",
+      "graficos": ["barras", "pastel"]
+    },
+    {
+      "codigo": "SEXO",
+      "etiqueta": "Sexo",
+      "tipoEstadistico": "cualitativa_nominal",
+      "graficos": ["barras", "pastel"]
+    },
+    {
+      "codigo": "ESCUELA_ACADEMICA",
+      "etiqueta": "Escuela académica",
+      "tipoEstadistico": "cualitativa_nominal",
+      "graficos": ["barras", "pastel"]
+    },
+    {
+      "codigo": "SEMESTRE_EGRESO",
+      "etiqueta": "Semestre de egreso (1 = impar, 2 = par)",
+      "tipoEstadistico": "cuantitativa_discreta",
+      "graficos": ["barras", "ojiva"]
+    },
+    {
+      "codigo": "ANIO_MATRICULA1",
+      "etiqueta": "Año de primera matrícula",
+      "tipoEstadistico": "cuantitativa_discreta",
+      "graficos": ["barras", "ojiva"]
+    },
+    {
+      "codigo": "CICLOS_CURSADOS",
+      "etiqueta": "Ciclos académicos cursados (semestres)",
+      "tipoEstadistico": "cuantitativa_discreta",
+      "graficos": ["barras", "ojiva"]
+    },
+    {
+      "codigo": "ANIOS_ESTUDIO",
+      "etiqueta": "Años de estudio hasta el egreso",
+      "tipoEstadistico": "cuantitativa_discreta",
+      "agrupacionesPermitidas": ["discreta", "continua"],
+      "graficos": ["barras", "ojiva"]
+    },
+    {
+      "codigo": "EDAD",
+      "etiqueta": "Edad al egreso",
+      "tipoEstadistico": "cuantitativa_discreta",
+      "agrupacionesPermitidas": ["discreta", "continua"],
+      "graficos": ["barras", "ojiva"]
+    },
+    {
+      "codigo": "PROMEDIO_FINAL",
+      "etiqueta": "Promedio final",
+      "tipoEstadistico": "cuantitativa_continua",
+      "graficos": ["histograma"],
+      "escalaNotas": { "min": 10, "max": 20 }
+    }
+  ],
+  "inclusionMultivariable": [
+    "DISTRITO",
+    "SEXO",
+    "ESCUELA_ACADEMICA",
+    "SEMESTRE_EGRESO",
+    "ANIO_MATRICULA1",
+    "CICLOS_CURSADOS",
+    "ANIOS_ESTUDIO",
+    "EDAD",
+    "PROMEDIO_FINAL"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "siad-core",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @siad/domain && npm run build -w @siad/api",
+    "dev": "npm run dev -w @siad/api",
+    "test": "npm run test -w @siad/domain",
+    "db:generate": "npm run db:generate -w @siad/api",
+    "db:push": "npm run db:push -w @siad/api",
+    "db:seed": "npm run db:seed -w @siad/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

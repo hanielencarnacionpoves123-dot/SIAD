@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ConfiguracionSiad {
+  id                      Int       @id @default(1)
+  nombreArchivo           String?   @map("nombre_archivo")
+  importadoEn             DateTime? @map("importado_en")
+  variablesSeleccionadas  Json      @default("[]") @map("variables_seleccionadas")
+
+  @@map("configuracion_siad")
+}
+
+model Egresado {
+  id                 Int      @id @default(autoincrement())
+  departamento       String?
+  provincia          String?
+  distrito           String?
+  escuelaAcademica   String?  @map("escuela_academica")
+  sede               String?
+  fechaNacimiento    DateTime? @map("fecha_nacimiento")
+  edad               Int?
+  sexo               String?
+  anioEgreso         Int?     @map("anio_egreso")
+  semestreEgreso     Int?     @map("semestre_egreso")
+  promedioFinal      Float?   @map("promedio_final")
+  anioMatricula1     Int?     @map("anio_matricula1")
+  semestreMatricula1 Int?     @map("semestre_matricula1")
+  selecciones        MuestreoSeleccion[]
+
+  @@map("egresados")
+}
+
+model MuestreoCorrida {
+  id               String   @id @default(uuid())
+  activo           Boolean  @default(false)
+  N                Int
+  nivelConfianza   Float    @map("nivel_confianza")
+  errorMaximo      Float    @map("error_maximo")
+  p                Float
+  q                Float
+  alpha            Float
+  probabilidadZ    Float    @map("probabilidad_z")
+  z                Float
+  n0               Float
+  nf               Float
+  n                Int
+  semilla          Int
+  creadoEn         DateTime @default(now()) @map("creado_en")
+  selecciones      MuestreoSeleccion[]
+
+  @@map("muestreo_corridas")
+}
+
+model MuestreoSeleccion {
+  muestreoId String          @map("muestreo_id")
+  egresadoId Int             @map("egresado_id")
+  muestreo   MuestreoCorrida @relation(fields: [muestreoId], references: [id], onDelete: Cascade)
+  egresado   Egresado        @relation(fields: [egresadoId], references: [id], onDelete: Cascade)
+
+  @@id([muestreoId, egresadoId])
+  @@map("muestreo_selecciones")
+}
