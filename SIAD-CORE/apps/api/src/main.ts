@@ -25,7 +25,7 @@ async function bootstrap() {
 
   const corsList = (process.env.CORS_ORIGIN ?? 'http://localhost:5173,http://localhost:5174')
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
   app.enableCors({
     origin: corsList,
