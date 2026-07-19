@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DescargaInformeOverlay } from './components/DescargaInformeOverlay';
 import { PasoStepper } from './components/PasoStepper';
 import { PanelDataset } from './features/dataset/PanelDataset';
 import { PanelPoblacionMuestreo } from './features/analisis/PanelPoblacionMuestreo';
@@ -21,6 +22,13 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [limpiando, setLimpiando] = useState(false);
+  const [descargaInforme, setDescargaInforme] = useState<{
+    tipo: 'word' | 'pdf';
+    pct: number;
+    mensaje: string;
+  } | null>(null);
+
+  const descargandoExport = descargaInforme !== null;
 
   async function refrescarContexto() {
     const [p, d, h] = await Promise.all([api.poblacion(), api.datasetEstado(), api.healthDb()]);
@@ -71,6 +79,46 @@ export default function App() {
     }
   }
 
+  async function onDescargarPdf() {
+    setError(null);
+    setDescargaInforme({ tipo: 'pdf', pct: 0, mensaje: 'Iniciando…' });
+    try {
+      await api.descargarReportePdf('discreta', 'continua', (pct, mensaje) => {
+        setDescargaInforme({ tipo: 'pdf', pct, mensaje });
+      });
+    } catch (e) {
+      setError(mensajeErrorApi(e instanceof Error ? e.message : 'Error al generar PDF'));
+    } finally {
+      window.setTimeout(() => setDescargaInforme(null), 900);
+    }
+  }
+
+  async function onDescargarWord() {
+    setError(null);
+    setDescargaInforme({ tipo: 'word', pct: 0, mensaje: 'Iniciando…' });
+
+    if (api.iniciarDescargaWordEnServidor('discreta', 'continua')) {
+      try {
+        await api.acompanarProgresoDescargaServidor((pct, mensaje) => {
+          setDescargaInforme({ tipo: 'word', pct, mensaje });
+        });
+      } finally {
+        window.setTimeout(() => setDescargaInforme(null), 1200);
+      }
+      return;
+    }
+
+    try {
+      await api.descargarReporteWord('discreta', 'continua', (pct, mensaje) => {
+        setDescargaInforme({ tipo: 'word', pct, mensaje });
+      });
+    } catch (e) {
+      setError(mensajeErrorApi(e instanceof Error ? e.message : 'Error al generar Word'));
+    } finally {
+      window.setTimeout(() => setDescargaInforme(null), 900);
+    }
+  }
+
   async function onCalcular() {
     setLoading(true);
     setError(null);
@@ -92,6 +140,13 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {descargaInforme && (
+        <DescargaInformeOverlay
+          tipo={descargaInforme.tipo}
+          pct={descargaInforme.pct}
+          mensaje={descargaInforme.mensaje}
+        />
+      )}
       <div className="app-bg-glow" aria-hidden />
       <div className="layout">
         <header className="header">
@@ -129,9 +184,29 @@ export default function App() {
                 />
 
                 {tieneReporte && (
-                  <h2 className="reportes-titulo">
-                    <span className="step-num">4</span> Resultados (muestra n = {muestreo?.parametros.n ?? '—'})
-                  </h2>
+                  <div className="reportes-head">
+                    <h2 className="reportes-titulo">
+                      <span className="step-num">4</span> Resultados (muestra n = {muestreo?.parametros.n ?? '—'})
+                    </h2>
+                    <div className="reportes-export">
+                      <button
+                        type="button"
+                        className="btn btn-word"
+                        disabled={descargandoExport}
+                        onClick={() => void onDescargarWord()}
+                      >
+                        {descargaInforme?.tipo === 'word' ? 'Generando Word…' : 'Word (.docx)'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-pdf"
+                        disabled={descargandoExport}
+                        onClick={() => void onDescargarPdf()}
+                      >
+                        {descargaInforme?.tipo === 'pdf' ? 'Generando PDF…' : 'PDF (.pdf)'}
+                      </button>
+                    </div>
+                  </div>
                 )}
 
                 {reporte?.variables.map((v) => (

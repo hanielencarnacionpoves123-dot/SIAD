@@ -31,6 +31,7 @@ async function bootstrap() {
     origin: corsList,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['Content-Disposition', 'Content-Length', 'Content-Type'],
   });
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

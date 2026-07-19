@@ -1,4 +1,7 @@
-const base = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+/** En dev, por defecto usa el proxy de Vite (/api/v1) para que las descargas sean mismo origen (Chrome + Word). */
+const base =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? '/api/v1' : 'http://localhost:3000/api/v1');
 
 /** Extrae mensaje legible de respuestas Nest (JSON o texto). */
 export function mensajeErrorApi(texto: string): string {
@@ -140,6 +143,8 @@ export type ReporteVariable = {
 
 export type AgrupacionModo = 'discreta' | 'continua';
 
+export type ProgresoDescargaCallback = (pct: number, mensaje: string) => void;
+
 export const api = {
   healthDb: () => requestJson<DbHealth>('/health/db'),
   poblacion: () => requestJson<PoblacionResumen>('/poblacion/resumen'),
@@ -176,4 +181,212 @@ export const api = {
     const q = agrupacion ? `?agrupacion=${agrupacion}` : '';
     return requestJson<ReporteVariable>(`/reporte/variable/${codigo}${q}`);
   },
+  descargarReporteWord: async (
+    agrupacionEdad: AgrupacionModo = 'discreta',
+    agrupacionAnios: AgrupacionModo = 'continua',
+    onProgreso?: ProgresoDescargaCallback,
+  ) => {
+    await descargarArchivoInforme(
+      `/reporte/exportar/word?agrupacionEdad=${agrupacionEdad}&agrupacionAnios=${agrupacionAnios}`,
+      'docx',
+      onProgreso,
+    );
+  },
+  /**
+   * Chrome bloquea a menudo .docx vía blob tras fetch largo (cross-origin).
+   * Disparar en el mismo tick del clic del botón, sin await previo.
+   */
+  iniciarDescargaWordEnServidor(
+    agrupacionEdad: AgrupacionModo = 'discreta',
+    agrupacionAnios: AgrupacionModo = 'continua',
+  ): boolean {
+    if (!esChrome()) return false;
+    const path = `/reporte/exportar/word?agrupacionEdad=${agrupacionEdad}&agrupacionAnios=${agrupacionAnios}`;
+    dispararEnlaceDescargaApi(path);
+    return true;
+  },
+  acompanarProgresoDescargaServidor(onProgreso?: ProgresoDescargaCallback): Promise<void> {
+    return simularProgresoDescargaServidor(onProgreso);
+  },
+  esNavegadorChrome: esChrome,
+  descargarReportePdf: async (
+    agrupacionEdad: AgrupacionModo = 'discreta',
+    agrupacionAnios: AgrupacionModo = 'continua',
+    onProgreso?: ProgresoDescargaCallback,
+  ) => {
+    await descargarArchivoInforme(
+      `/reporte/exportar/pdf?agrupacionEdad=${agrupacionEdad}&agrupacionAnios=${agrupacionAnios}`,
+      'pdf',
+      onProgreso,
+    );
+  },
 };
+
+function nombreInformeLocal(ext: 'docx' | 'pdf', sugerido?: string): string {
+  if (sugerido?.trim()) {
+    return sugerido.replace(/[^\w.\-áéíóúñÁÉÍÓÚÑ ]/g, '_');
+  }
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  return `SIAD-informe-${stamp}.${ext}`;
+}
+
+function esChrome(): boolean {
+  const ua = navigator.userAgent;
+  return /Chrome\//i.test(ua) && !/Edg\//i.test(ua);
+}
+
+function dispararEnlaceDescargaApi(path: string) {
+  const url = `${base}${path}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function simularProgresoDescargaServidor(onProgreso?: ProgresoDescargaCallback): Promise<void> {
+  const avance = (pct: number, mensaje: string) => onProgreso?.(pct, mensaje);
+  avance(12, 'Generando Word en el servidor…');
+  let simPct = 12;
+  const timer = window.setInterval(() => {
+    simPct = Math.min(94, simPct + (simPct < 50 ? 2.5 : 1.2));
+    const mensaje =
+      simPct < 35
+        ? 'Calculando tablas de frecuencia…'
+        : simPct < 58
+          ? 'Generando gráficos…'
+          : simPct < 78
+            ? 'Armando el documento…'
+            : 'Chrome descargará al terminar el servidor…';
+    avance(Math.round(simPct), mensaje);
+  }, 520);
+  return new Promise((resolve) => {
+    window.setTimeout(() => {
+      window.clearInterval(timer);
+      avance(100, 'Revise el icono de descargas (↓) en Chrome.');
+      resolve();
+    }, 32_000);
+  });
+}
+
+/** Descarga clásica: blob mismo origen o Edge. */
+function descargarConEnlace(blob: Blob, nombre: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function guardarBlobEnDisco(blob: Blob, nombre: string, mime: string) {
+  // Chrome a menudo marca "Permisos insuficientes" con showSaveFilePicker
+  // (políticas, carpeta protegida, gesto de usuario perdido tras fetch largo).
+  // Edge suele ir bien con el enlace; usamos el mismo camino en Chrome.
+  if (!esChrome() && typeof window.showSaveFilePicker === 'function') {
+    const types =
+      mime === 'application/pdf'
+        ? [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } as Record<string, string[]> }]
+        : [
+            {
+              description: 'Word',
+              accept: {
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+              } as Record<string, string[]>,
+            },
+          ];
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: nombre, types });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return;
+    } catch (e) {
+      const err = e as DOMException;
+      if (err.name === 'AbortError') throw new Error('Descarga cancelada');
+    }
+  }
+
+  descargarConEnlace(blob, nombre);
+}
+
+async function descargarArchivoInforme(
+  path: string,
+  fallbackExt: 'docx' | 'pdf',
+  onProgreso?: ProgresoDescargaCallback,
+) {
+  const avance = (pct: number, mensaje: string) => onProgreso?.(pct, mensaje);
+
+  avance(5, 'Conectando con el servidor…');
+
+  let simPct = 5;
+  let terminado = false;
+  const timer = window.setInterval(() => {
+    if (terminado) return;
+    simPct = Math.min(88, simPct + (simPct < 45 ? 2.2 : simPct < 70 ? 1.2 : 0.5));
+    const mensaje =
+      simPct < 30
+        ? 'Calculando tablas de frecuencia…'
+        : simPct < 55
+          ? 'Generando gráficos…'
+          : simPct < 75
+            ? 'Armando el documento…'
+            : 'Finalizando, casi listo…';
+    avance(Math.round(simPct), mensaje);
+  }, 480);
+
+  try {
+    const res = await fetch(`${base}${path}`);
+    terminado = true;
+    window.clearInterval(timer);
+
+    avance(90, 'Recibiendo archivo…');
+
+    const ct = (res.headers.get('Content-Type') ?? '').toLowerCase();
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(mensajeErrorApi(text || res.statusText));
+    }
+    if (ct.includes('json') || ct.includes('text/html')) {
+      const text = await res.text();
+      throw new Error(mensajeErrorApi(text || 'La API no devolvió un archivo válido'));
+    }
+
+    const blob = await res.blob();
+    avance(96, 'Preparando descarga en su equipo…');
+
+    if (blob.size < 800) {
+      throw new Error('El archivo generado está vacío. ¿Hay muestra activa? Calcule la muestra antes de exportar.');
+    }
+    const mime =
+      fallbackExt === 'pdf'
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    const dispo = res.headers.get('Content-Disposition');
+    const match = dispo?.match(/filename="?([^";]+)"?/i);
+    const nombre = nombreInformeLocal(fallbackExt, match?.[1]);
+
+    if (fallbackExt === 'docx') {
+      const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+      if (head[0] !== 0x50 || head[1] !== 0x4b) {
+        throw new Error(
+          'El Word generado no es válido. Pruebe de nuevo; si persiste, use PDF o exporte sin tener Word abierto.',
+        );
+      }
+    }
+
+    const archivo = new Blob([blob], { type: mime });
+    await guardarBlobEnDisco(archivo, nombre, mime);
+
+    avance(100, 'Descarga iniciada correctamente');
+  } finally {
+    terminado = true;
+    window.clearInterval(timer);
+  }
+}

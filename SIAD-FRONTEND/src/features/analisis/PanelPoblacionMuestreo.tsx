@@ -68,7 +68,7 @@ export function PanelPoblacionMuestreo({
         <div className="paso-bloque">
           <h2>3. Muestra y reportes</h2>
           <p className="hint paso-hint">
-            M.A.S. sin reemplazo · confianza 95 % · error máximo 5 %
+            Muestreo aleatorio simple (M.A.S.) sobre la población cargada.
           </p>
           <button
             type="button"
@@ -87,22 +87,12 @@ export function PanelPoblacionMuestreo({
             <div className="muestreo-resumen">
               <div className="muestreo-kpi">
                 <span className="muestreo-kpi-val">{String(p.n)}</span>
-                <span className="muestreo-kpi-lbl">n (muestra)</span>
+                <span className="muestreo-kpi-lbl">tamaño de la muestra (n)</span>
               </div>
-              <dl className="stat-dl compact">
-                <div>
-                  <dt>n₀</dt>
-                  <dd>{Number(p.n0).toFixed(2)}</dd>
-                </div>
-                <div>
-                  <dt>n_f</dt>
-                  <dd>{Number(p.nf).toFixed(2)}</dd>
-                </div>
-                <div>
-                  <dt>Semilla</dt>
-                  <dd>{String(p.semilla)}</dd>
-                </div>
-              </dl>
+              <p className="hint muestreo-nota">
+                Los reportes y gráficos usan solo estos {String(p.n)} casos seleccionados al azar de la población (N ={' '}
+                {String(p.N)}).
+              </p>
             </div>
           )}
         </div>
@@ -117,7 +107,9 @@ export function PanelPoblacionMuestreo({
           <p className="hint">Marque variables en el paso 1 y guarde o importe.</p>
         ) : (
           <ul className="variables-incluidas-list">
-            {variables.map((v, i) => (
+            {[...variables]
+              .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'))
+              .map((v, i) => (
               <li key={v.codigo}>
                 <span className="var-idx">{i + 1}</span>
                 <div className="var-info">

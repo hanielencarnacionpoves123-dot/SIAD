@@ -141,14 +141,17 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
       )}
 
       {resumen && Object.keys(resumen).length > 0 && (
-        <ResumenMedidas resumen={resumen as Record<string, unknown>} esNominal={esNominal} />
+        <div className="reporte-panel-claro">
+          <ResumenMedidas resumen={resumen as Record<string, unknown>} esNominal={esNominal} />
+        </div>
       )}
 
       <TablaFrecuencias filas={filas} />
 
       <div className="graficos-block">
-        <h3 className="bloque-titulo">Gráficos</h3>
-        <div className="charts-grid">
+        <div className="reporte-panel-claro">
+          <h3 className="bloque-titulo">Gráficos</h3>
+          <div className="charts-grid">
           {esNominal && barData.length > 0 && (
             <div className="chart-panel chart-panel-wide">
               <h4>Frecuencias por categoría (f_i)</h4>
@@ -171,7 +174,7 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
                       return [`${value} (${p ?? 0}%)`, 'f_i'];
                     }}
                   />
-                  <Bar dataKey="fi" fill="#2563eb" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="fi" fill="#2563eb" radius={[0, 4, 4, 0]} legendType="none" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -200,7 +203,7 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
                       return [`${value} (${p ?? 0}%)`, 'f_i'];
                     }}
                   />
-                  <Bar dataKey="fi" fill="#2563eb" />
+                  <Bar dataKey="fi" fill="#2563eb" legendType="none" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -250,7 +253,7 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
                   />
                   <YAxis unit="%" tick={CHART_AXIS_TICK} stroke={CHART_GRID_STROKE} />
                   <Tooltip {...CHART_TOOLTIP_PROPS} formatter={(v) => [`${Number(v ?? 0).toFixed(2)}%`, 'h_i %']} />
-                  <Bar dataKey="hiPorc" fill="#7c3aed" />
+                  <Bar dataKey="hiPorc" fill="#7c3aed" legendType="none" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -276,9 +279,15 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
                     tick={CHART_AXIS_TICK}
                     stroke={CHART_GRID_STROKE}
                   />
-                  <Tooltip {...CHART_TOOLTIP_PROPS} />
-                  <Legend wrapperStyle={CHART_LEGEND_STYLE} />
-                  <Bar yAxisId="left" dataKey="fi" fill="#93c5fd" name="f_i" />
+                  <Tooltip
+                    {...CHART_TOOLTIP_PROPS}
+                    formatter={(value, name) => {
+                      if (name === 'fi') return [value, 'f_i'];
+                      if (name === 'Fi') return [value, 'F_i acum.'];
+                      return [value, name];
+                    }}
+                  />
+                  <Bar yAxisId="left" dataKey="fi" fill="#93c5fd" legendType="none" />
                   <Line
                     yAxisId="right"
                     type="monotone"
@@ -286,12 +295,13 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
                     stroke="#059669"
                     strokeWidth={2}
                     dot={{ r: 3 }}
-                    name="F_i"
+                    legendType="none"
                   />
                 </ComposedChart>
                 </ResponsiveContainer>
             </div>
           )}
+        </div>
         </div>
       </div>
 

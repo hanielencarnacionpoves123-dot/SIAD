@@ -1,0 +1,29 @@
+# Blueprint Render — monorepo SIAD (2 servicios + Supabase externo)
+# Conectar repo en Render → New → Blueprint → este archivo.
+# DATABASE_URL y VITE_API_URL se configuran en el panel tras el primer despliegue.
+
+services:
+  - type: web
+    name: siad-api
+    runtime: node
+    rootDir: SIAD-CORE
+    plan: free
+    buildCommand: npm ci && npm run build && npm run db:generate -w @siad/api
+    startCommand: npm run start -w @siad/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+staticSites:
+  - name: siad-frontend
+    rootDir: SIAD-FRONTEND
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

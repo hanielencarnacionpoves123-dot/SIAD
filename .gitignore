@@ -17,3 +17,6 @@ Thumbs.db
 # IDE (opcional)
 .idea/
 *.sw?
+
+# Artefactos locales de prueba
+tmp-*.docx

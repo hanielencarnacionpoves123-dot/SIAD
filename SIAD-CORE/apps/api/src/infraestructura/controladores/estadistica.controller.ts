@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, StreamableFile } from '@nestjs/common';
 import {
   ApiBody,
   ApiOperation,
@@ -9,6 +9,13 @@ import {
 import { MuestreoUseCase } from '../../aplicacion/casos-uso/muestreo.usecase';
 import { SaludUseCase } from '../../aplicacion/casos-uso/salud.usecase';
 import { CalcularMuestreoDto } from './dto/calcular-muestreo.dto';
+
+function nombreArchivoInforme(ext: 'docx' | 'pdf'): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  return `SIAD-informe-${stamp}.${ext}`;
+}
 
 @Controller()
 export class EstadisticaController {
@@ -97,6 +104,51 @@ export class EstadisticaController {
       agrupacionEdad ?? 'discreta',
       agrupacionAnios ?? 'continua',
     );
+  }
+
+  @Get('reporte/exportar/word')
+  @ApiTags('Reportes')
+  @ApiOperation({
+    summary: 'Descarga informe completo en Microsoft Word (.docx)',
+    description:
+      'Incluye parámetros de muestreo, medidas de resumen y tablas de frecuencias de todas las variables seleccionadas.',
+  })
+  @ApiQuery({ name: 'agrupacionEdad', required: false, enum: ['discreta', 'continua'] })
+  @ApiQuery({ name: 'agrupacionAnios', required: false, enum: ['discreta', 'continua'] })
+  async exportarReporteWord(
+    @Query('agrupacionEdad') agrupacionEdad?: 'discreta' | 'continua',
+    @Query('agrupacionAnios') agrupacionAnios?: 'discreta' | 'continua',
+  ) {
+    const buffer = await this.muestreo.exportarReporteWord(
+      agrupacionEdad ?? 'discreta',
+      agrupacionAnios ?? 'continua',
+    );
+    return new StreamableFile(buffer, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      disposition: `attachment; filename="${nombreArchivoInforme('docx')}"`,
+    });
+  }
+
+  @Get('reporte/exportar/pdf')
+  @ApiTags('Reportes')
+  @ApiOperation({
+    summary: 'Descarga informe completo en PDF',
+    description: 'Tablas con estilo, gráficos a color y parámetros de muestreo.',
+  })
+  @ApiQuery({ name: 'agrupacionEdad', required: false, enum: ['discreta', 'continua'] })
+  @ApiQuery({ name: 'agrupacionAnios', required: false, enum: ['discreta', 'continua'] })
+  async exportarReportePdf(
+    @Query('agrupacionEdad') agrupacionEdad?: 'discreta' | 'continua',
+    @Query('agrupacionAnios') agrupacionAnios?: 'discreta' | 'continua',
+  ) {
+    const buffer = await this.muestreo.exportarReportePdf(
+      agrupacionEdad ?? 'discreta',
+      agrupacionAnios ?? 'continua',
+    );
+    return new StreamableFile(buffer, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${nombreArchivoInforme('pdf')}"`,
+    });
   }
 
   @Get('health')

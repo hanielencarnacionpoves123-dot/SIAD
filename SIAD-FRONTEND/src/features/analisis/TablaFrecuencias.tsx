@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const ENCABEZADOS: Record<string, string> = {
   modalidad: 'Modalidad / valor',
@@ -33,16 +33,20 @@ type Props = {
 
 export function TablaFrecuencias({ filas, maxFilas = 15, titulo = 'Tabla de frecuencias' }: Props) {
   const [verTodas, setVerTodas] = useState(false);
-  const visibles = verTodas ? filas : filas.slice(0, maxFilas);
+  const ordenadas = useMemo(() => {
+    if (!filas.length || !('fi' in filas[0]!)) return filas;
+    return [...filas].sort((a, b) => Number(b.fi ?? 0) - Number(a.fi ?? 0));
+  }, [filas]);
+  const visibles = verTodas ? ordenadas : ordenadas.slice(0, maxFilas);
   const columnas = Object.keys(filas[0] ?? {});
 
   if (filas.length === 0) return null;
 
   return (
-    <div className="tabla-frec-block">
+    <div className="tabla-frec-block reporte-panel-claro">
       <div className="tabla-frec-head">
         <h3 className="bloque-titulo">{titulo}</h3>
-        <span className="pill pill-muted">{filas.length} filas</span>
+        <span className="pill pill-muted">{ordenadas.length} filas</span>
       </div>
       <div className="table-wrap tabla-frecuencias">
         <table>
@@ -66,9 +70,9 @@ export function TablaFrecuencias({ filas, maxFilas = 15, titulo = 'Tabla de frec
           </tbody>
         </table>
       </div>
-      {filas.length > maxFilas && (
+      {ordenadas.length > maxFilas && (
         <button type="button" className="btn-link" onClick={() => setVerTodas((v) => !v)}>
-          {verTodas ? 'Mostrar menos' : `Ver todas las filas (${filas.length})`}
+          {verTodas ? 'Mostrar menos' : `Ver todas las filas (${ordenadas.length})`}
         </button>
       )}
     </div>
