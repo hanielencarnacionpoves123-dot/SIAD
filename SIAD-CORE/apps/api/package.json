@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "nest build",
+    "build": "tsc -p tsconfig.json",
     "dev": "nest start --watch",
     "start": "node dist/main.js",
     "db:generate": "prisma generate",
@@ -22,7 +22,9 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "swagger-ui-express": "^5.0.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "prisma": "^6.11.1",
+    "typescript": "^5.8.3"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.7",
@@ -30,8 +32,6 @@
     "@types/express": "^5.0.3",
     "@types/node": "^22.15.32",
     "@types/pdfkit": "^0.17.6",
-    "prisma": "^6.11.1",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.8.3"
+    "ts-node": "^10.9.2"
   }
 }
