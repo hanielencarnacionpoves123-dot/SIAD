@@ -8,6 +8,7 @@ import {
   medidasResumen,
   tipoAnalisis,
 } from './informe-export-comun';
+import { construirParrafosInterpretacion } from './interpretacion-reporte';
 
 const ROW_H = 14;
 const IMG_W = 460;
@@ -140,6 +141,34 @@ function seccionVariable(
       doc.y = y + IMG_H + 12;
     }
   }
+
+  const filasInterp = filasTablaOrdenadas(v);
+  const interpretacion = construirParrafosInterpretacion({
+    codigo: v.variable.codigo,
+    etiqueta: v.variable.etiqueta,
+    tipoTabla: v.tabla.tipo,
+    nValidos: v.variable.nValidos,
+    filas: filasInterp as Record<string, string | number>[],
+    resumen: v.resumen as Record<string, unknown> | undefined,
+  });
+  if (interpretacion.length > 0) {
+    doc.moveDown(0.35);
+    let yInt = paginateY(doc, doc.y, 40);
+    doc.y = yInt;
+    doc.fontSize(10).fillColor('#0f172a').text('Interpretación');
+    doc.fontSize(8).fillColor('#64748b').text('Lectura descriptiva sobre la muestra (no sobre la población N).');
+    doc.moveDown(0.25);
+    for (const parrafo of interpretacion) {
+      yInt = paginateY(doc, doc.y, 36);
+      doc.y = yInt;
+      doc.fontSize(9).fillColor('#334155').text(parrafo, {
+        width: doc.page.width - doc.page.margins.left - doc.page.margins.right,
+        align: 'justify',
+      });
+      doc.moveDown(0.35);
+    }
+  }
+
   doc.moveDown(0.5);
 }
 

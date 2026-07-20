@@ -8,7 +8,7 @@
   "scripts": {
     "build": "npm run build -w @siad/domain && npm run build -w @siad/api",
     "build:render": "npm run db:generate -w @siad/api && npm run build",
-    "dev": "npm run dev -w @siad/api",
+    "dev": "npm run build -w @siad/domain && npm run dev -w @siad/api",
     "test": "npm run test -w @siad/domain",
     "db:generate": "npm run db:generate -w @siad/api",
     "db:push": "npm run db:push -w @siad/api",

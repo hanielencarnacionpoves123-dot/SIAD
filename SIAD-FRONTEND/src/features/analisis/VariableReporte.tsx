@@ -18,6 +18,7 @@ import { TablaPasosSturges } from '../../components/TablaPasosSturges';
 import { api, type ReporteVariable } from '../../api/client';
 import { TablaFrecuencias } from './TablaFrecuencias';
 import { ResumenMedidas } from './ResumenMedidas';
+import { InterpretacionReporte } from './InterpretacionReporte';
 import { CHART_COLORS, CHART_AXIS_TICK, CHART_GRID_STROKE, CHART_TOOLTIP_PROPS, CHART_LEGEND_STYLE, acortarEtiqueta, pastelTopMasOtros } from './chart-utils';
 
 function tipoAnalisisLabel(tipo: string, esContinua: boolean): string {
@@ -304,6 +305,15 @@ export function VariableReporte({ data: initialData }: { data: ReporteVariable }
         </div>
         </div>
       </div>
+
+      <InterpretacionReporte
+        codigo={variable.codigo}
+        etiqueta={variable.etiqueta}
+        tipoTabla={tabla.tipo}
+        nValidos={variable.nValidos}
+        filas={filas}
+        resumen={resumen as Record<string, unknown> | undefined}
+      />
 
       {datosCrudos && (
         <details className="datos-crudos-details">

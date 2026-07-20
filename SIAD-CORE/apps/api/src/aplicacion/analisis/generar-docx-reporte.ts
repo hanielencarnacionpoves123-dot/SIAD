@@ -7,6 +7,7 @@ import {
   medidasResumen,
   tipoAnalisis,
 } from './informe-export-comun';
+import { construirParrafosInterpretacion } from './interpretacion-reporte';
 import {
   BorderStyle,
   Document,
@@ -187,6 +188,42 @@ function seccionVariable(v: ReporteVariableDto, graficos: GraficosPorVariable): 
     );
     for (const img of imgs) {
       bloques.push(...parrafoImagen(img.titulo, img.buffer));
+    }
+  }
+
+  const interpretacion = construirParrafosInterpretacion({
+    codigo: v.variable.codigo,
+    etiqueta: v.variable.etiqueta,
+    tipoTabla: v.tabla.tipo,
+    nValidos: v.variable.nValidos,
+    filas: filas as Record<string, string | number>[],
+    resumen: v.resumen as Record<string, unknown> | undefined,
+  });
+  if (interpretacion.length > 0) {
+    bloques.push(
+      new Paragraph({
+        children: [new TextRun({ text: 'Interpretación', bold: true, size: 22 })],
+        spacing: { before: 200, after: 80 },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: 'Lectura descriptiva sobre la muestra (no sobre la población N).',
+            italics: true,
+            color: '64748B',
+            size: 18,
+          }),
+        ],
+        spacing: { after: 80 },
+      }),
+    );
+    for (const texto of interpretacion) {
+      bloques.push(
+        new Paragraph({
+          children: [new TextRun({ text: limpiarTexto(texto), size: 20 })],
+          spacing: { after: 100 },
+        }),
+      );
     }
   }
 

@@ -1663,6 +1663,29 @@ th {
   box-shadow: 0 2px 8px rgb(15 23 42 / 6%);
 }
 
+.app-shell .reporte-variable .interpretacion-block {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+}
+
+.app-shell .reporte-variable .interpretacion-nota {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.app-shell .reporte-variable .interpretacion-texto p {
+  margin: 0 0 0.65rem;
+  line-height: 1.55;
+  color: #1e293b;
+  font-size: 0.95rem;
+}
+
+.app-shell .reporte-variable .interpretacion-texto p:last-child {
+  margin-bottom: 0;
+}
+
 .app-shell .reporte-variable .medidas-block,
 .app-shell .reporte-variable .tabla-frec-block .table-wrap,
 .app-shell .reporte-variable .chart-panel,
