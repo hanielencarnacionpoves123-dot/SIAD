@@ -423,6 +423,16 @@ body {
   white-space: nowrap;
 }
 
+.btn-latex {
+  background: linear-gradient(90deg, #0f766e, #115e59);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.btn-latex:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
 /* —— Overlay descarga informe —— */
 .descarga-overlay {
   position: fixed;

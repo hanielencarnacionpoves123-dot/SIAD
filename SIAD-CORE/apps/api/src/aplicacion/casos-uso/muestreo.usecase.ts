@@ -11,6 +11,7 @@ import type { TipoEstadisticoPerfil } from '../puertos/dataset-perfil';
 import { construirReporteVariable } from '../analisis/construir-reporte-variable';
 import { generarDocxReporte } from '../analisis/generar-docx-reporte';
 import { generarPdfReporte } from '../analisis/generar-pdf-reporte';
+import { generarLatexInforme } from '../analisis/generar-latex-informe';
 import { imagenesGraficosReporte } from '../analisis/graficos-export-imagen';
 import { PerfilService } from '../../infraestructura/config/perfil.service';
 import { PrismaService } from '../../infraestructura/persistencia/prisma.service';
@@ -231,6 +232,14 @@ export class MuestreoUseCase {
     const reporte = await this.reporteResumen(agrupacionEdad, agrupacionAnios);
     const graficos = await imagenesGraficosReporte(reporte.variables);
     return generarPdfReporte(reporte, graficos);
+  }
+
+  async exportarReporteLatex(
+    agrupacionEdad: 'discreta' | 'continua' = 'discreta',
+    agrupacionAnios: 'discreta' | 'continua' = 'continua',
+  ): Promise<Buffer> {
+    const reporte = await this.reporteResumen(agrupacionEdad, agrupacionAnios);
+    return generarLatexInforme(reporte);
   }
 
   private async getVariablesSeleccionadas(): Promise<string[]> {

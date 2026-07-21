@@ -1,11 +1,12 @@
 type Props = {
-  tipo: 'word' | 'pdf';
+  tipo: 'word' | 'pdf' | 'latex';
   pct: number;
   mensaje: string;
 };
 
 export function DescargaInformeOverlay({ tipo, pct, mensaje }: Props) {
-  const titulo = tipo === 'word' ? 'Word (.docx)' : 'PDF (.pdf)';
+  const titulo =
+    tipo === 'word' ? 'Word (.docx)' : tipo === 'pdf' ? 'PDF (.pdf)' : 'LaTeX (.tex)';
 
   return (
     <div className="descarga-overlay" role="dialog" aria-modal="true" aria-labelledby="descarga-titulo">

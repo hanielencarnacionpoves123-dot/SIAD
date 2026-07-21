@@ -220,9 +220,20 @@ export const api = {
       onProgreso,
     );
   },
+  descargarReporteLatex: async (
+    agrupacionEdad: AgrupacionModo = 'discreta',
+    agrupacionAnios: AgrupacionModo = 'continua',
+    onProgreso?: ProgresoDescargaCallback,
+  ) => {
+    await descargarArchivoInforme(
+      `/reporte/exportar/latex?agrupacionEdad=${agrupacionEdad}&agrupacionAnios=${agrupacionAnios}`,
+      'tex',
+      onProgreso,
+    );
+  },
 };
 
-function nombreInformeLocal(ext: 'docx' | 'pdf', sugerido?: string): string {
+function nombreInformeLocal(ext: 'docx' | 'pdf' | 'tex', sugerido?: string): string {
   if (sugerido?.trim()) {
     return sugerido.replace(/[^\w.\-áéíóúñÁÉÍÓÚÑ ]/g, '_');
   }
@@ -318,7 +329,7 @@ async function guardarBlobEnDisco(blob: Blob, nombre: string, mime: string) {
 
 async function descargarArchivoInforme(
   path: string,
-  fallbackExt: 'docx' | 'pdf',
+  fallbackExt: 'docx' | 'pdf' | 'tex',
   onProgreso?: ProgresoDescargaCallback,
 ) {
   const avance = (pct: number, mensaje: string) => onProgreso?.(pct, mensaje);
@@ -334,7 +345,9 @@ async function descargarArchivoInforme(
       simPct < 30
         ? 'Calculando tablas de frecuencia…'
         : simPct < 55
-          ? 'Generando gráficos…'
+          ? fallbackExt === 'tex'
+            ? 'Armando documento LaTeX…'
+            : 'Generando gráficos…'
           : simPct < 75
             ? 'Armando el documento…'
             : 'Finalizando, casi listo…';
@@ -367,7 +380,9 @@ async function descargarArchivoInforme(
     const mime =
       fallbackExt === 'pdf'
         ? 'application/pdf'
-        : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        : fallbackExt === 'tex'
+          ? 'application/x-tex'
+          : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const dispo = res.headers.get('Content-Disposition');
     const match = dispo?.match(/filename="?([^";]+)"?/i);
     const nombre = nombreInformeLocal(fallbackExt, match?.[1]);

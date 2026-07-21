@@ -16,4 +16,9 @@ export {
   type AnalisisColumnaSugerido,
 } from './inferir-columna';
 
-export { MODULOS_ANALISIS_INFORME, type ModuloInforme } from './modulos-informe';
+export {
+  MODULOS_ANALISIS_INFORME,
+  ETIQUETAS_CATEGORIA,
+  ORDEN_CATEGORIAS,
+  type ModuloInforme,
+} from './modulos-informe';

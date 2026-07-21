@@ -10,7 +10,7 @@ import { MuestreoUseCase } from '../../aplicacion/casos-uso/muestreo.usecase';
 import { SaludUseCase } from '../../aplicacion/casos-uso/salud.usecase';
 import { CalcularMuestreoDto } from './dto/calcular-muestreo.dto';
 
-function nombreArchivoInforme(ext: 'docx' | 'pdf'): string {
+function nombreArchivoInforme(ext: 'docx' | 'pdf' | 'tex'): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -148,6 +148,29 @@ export class EstadisticaController {
     return new StreamableFile(buffer, {
       type: 'application/pdf',
       disposition: `attachment; filename="${nombreArchivoInforme('pdf')}"`,
+    });
+  }
+
+  @Get('reporte/exportar/latex')
+  @ApiTags('Reportes')
+  @ApiOperation({
+    summary: 'Descarga informe técnico en LaTeX (.tex)',
+    description:
+      'Incluye arquitectura SIAD, muestreo, tablas de frecuencia, interpretación y anexo con fragmentos de código. Compile con pdflatex.',
+  })
+  @ApiQuery({ name: 'agrupacionEdad', required: false, enum: ['discreta', 'continua'] })
+  @ApiQuery({ name: 'agrupacionAnios', required: false, enum: ['discreta', 'continua'] })
+  async exportarReporteLatex(
+    @Query('agrupacionEdad') agrupacionEdad?: 'discreta' | 'continua',
+    @Query('agrupacionAnios') agrupacionAnios?: 'discreta' | 'continua',
+  ) {
+    const buffer = await this.muestreo.exportarReporteLatex(
+      agrupacionEdad ?? 'discreta',
+      agrupacionAnios ?? 'continua',
+    );
+    return new StreamableFile(buffer, {
+      type: 'application/x-tex',
+      disposition: `attachment; filename="${nombreArchivoInforme('tex')}"`,
     });
   }
 

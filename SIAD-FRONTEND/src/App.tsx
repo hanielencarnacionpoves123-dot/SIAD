@@ -23,7 +23,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [limpiando, setLimpiando] = useState(false);
   const [descargaInforme, setDescargaInforme] = useState<{
-    tipo: 'word' | 'pdf';
+    tipo: 'word' | 'pdf' | 'latex';
     pct: number;
     mensaje: string;
   } | null>(null);
@@ -119,6 +119,20 @@ export default function App() {
     }
   }
 
+  async function onDescargarLatex() {
+    setError(null);
+    setDescargaInforme({ tipo: 'latex', pct: 0, mensaje: 'Iniciando…' });
+    try {
+      await api.descargarReporteLatex('discreta', 'continua', (pct, mensaje) => {
+        setDescargaInforme({ tipo: 'latex', pct, mensaje });
+      });
+    } catch (e) {
+      setError(mensajeErrorApi(e instanceof Error ? e.message : 'Error al generar LaTeX'));
+    } finally {
+      window.setTimeout(() => setDescargaInforme(null), 900);
+    }
+  }
+
   async function onCalcular() {
     setLoading(true);
     setError(null);
@@ -204,6 +218,15 @@ export default function App() {
                         onClick={() => void onDescargarPdf()}
                       >
                         {descargaInforme?.tipo === 'pdf' ? 'Generando PDF…' : 'PDF (.pdf)'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-latex"
+                        disabled={descargandoExport}
+                        onClick={() => void onDescargarLatex()}
+                        title="Informe técnico .tex con arquitectura, resultados y código"
+                      >
+                        {descargaInforme?.tipo === 'latex' ? 'Generando LaTeX…' : 'LaTeX (.tex)'}
                       </button>
                     </div>
                   </div>
